@@ -30,3 +30,10 @@ wled-update.sh
 /wled00/wled00.ino.cpp
 /wled00/html_*.h
 /wled00/js_*.h
+
+# BoostLabs internal orchestration (not part of firmware deliverable)
+/LLM/
+/ORCHESTRATOR_PROMPT.md
+
+# Local migration scratchpads
+/old-changes-*/
