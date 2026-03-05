@@ -4,7 +4,74 @@
   <meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
 	<title>WiFi Settings</title>
-	<style> html { visibility: hidden; } </style> <!-- prevent white & ugly display while loading, unhidden in loadResources() -->
+	<style>
+		html { visibility: hidden; } /* prevent white & ugly display while loading, unhidden in loadResources() */
+
+		.setupGuide {
+			margin: 0 0 14px;
+			padding: 10px 12px;
+			border: 1px solid #3a3a3a;
+			border-radius: 10px;
+			background: rgba(255,255,255,0.04);
+		}
+		.setupGuide h3 {
+			margin: 0 0 8px;
+		}
+		.setupGuide ol {
+			margin: 0;
+			padding-left: 20px;
+		}
+		.setupGuide li {
+			margin: 4px 0;
+		}
+
+		details.sec {
+			margin-bottom: 10px;
+			padding: 0;
+			border: 1px solid #3a3a3a;
+			border-radius: 10px;
+			background: rgba(0,0,0,0.08);
+			overflow: hidden;
+		}
+		details.sec > summary {
+			padding: 10px 12px;
+			font-size: 16px;
+			font-weight: 600;
+			cursor: pointer;
+			background: rgba(255,255,255,0.05);
+			list-style: none;
+		}
+		details.sec > summary::-webkit-details-marker {
+			display: none;
+		}
+		details.sec > summary::after {
+			content: "+";
+			float: right;
+			font-weight: 700;
+		}
+		details.sec[open] > summary::after {
+			content: "-";
+		}
+		.secBody {
+			padding: 10px 12px 12px;
+			border-top: 1px solid #3a3a3a;
+		}
+		.secHint {
+			display: inline-block;
+			margin: 0 0 8px;
+		}
+		.warning {
+			display: inline-block;
+			margin: 6px 0 10px;
+			padding: 5px 8px;
+			border-left: 3px solid #f55;
+			background: rgba(255,85,85,0.12);
+			line-height: 1.35;
+		}
+		#wifi_entries #net0 > hr.sml {
+			display: none;
+		}
+	</style>
 	<script>
 		// load common.js with retry on error
 		(function loadFiles() {
@@ -216,100 +283,124 @@ Static subnet mask:<br>
 	<button type="button" onclick="B()">Back</button><button type="submit">Save & Connect</button><hr>
 	</div>
 	<h2>WiFi & Network Settings</h2>
-	<div class="sec">
-		<h3>Wireless network</h3>
-		<button type="button" id="scan" onclick="N()">Scan</button><br>
-		<div id="wifi">
-			<div id="wifi_entries"></div>
-			<hr class="sml">
-			<button type="button" id="wifi_add" onclick="addWiFi()">+</button>
-			<button type="button" id="wifi_rem" onclick="remWiFi()">-</button><br>
+	<div class="setupGuide">
+		<h3>AP-first setup guide (BoostLabs Underglow)</h3>
+		<ol>
+			<li>Join the controller access point from your phone or laptop.</li>
+			<li>In <b>Wireless network</b>, enter your phone hotspot or chosen WiFi credentials, then press <b>Save & Connect</b>.</li>
+			<li>Optionally set fallback AP and mDNS values so recovery and reconnect are easier later.</li>
+		</ol>
+	</div>
+	<details class="sec" open>
+		<summary>Wireless network</summary>
+		<div class="secBody">
+			<i class="secHint">Step 1: Set the network this controller should join after provisioning.</i><br>
+			<button type="button" id="scan" onclick="N()">Scan</button><br>
+			<div id="wifi">
+				<div id="wifi_entries"></div>
+				<hr class="sml">
+				<button type="button" id="wifi_add" onclick="addWiFi()">+</button>
+				<button type="button" id="wifi_rem" onclick="remWiFi()">-</button><br>
+			</div>
 		</div>
-	</div>
-	<div class="sec" id="ethd">
-		<h3>Ethernet Type</h3>
-		<select name="ETH">
-			<option value="0">None</option>
-			<option value="6">IoTorero/ESP32Deux/RGB2Go</option>
-			<option value="9">ABC! WLED V43 & compatible</option>
-			<option value="2">ESP32-POE</option>
-			<option value="11">ESP32-POE-WROVER</option>
-			<option value="7">KIT-VE</option>
-			<option value="12">LILYGO T-POE Pro</option>
-			<option value="8">QuinLED-Dig-Octa & T-ETH-POE</option>
-			<option value="4">QuinLED-ESP32</option>
-			<option value="10">Serg74-ETH32</option>
-			<option value="5">TwilightLord-ESP32</option>
-			<option value="3">WESP32</option>
-			<option value="1">WT32-ETH01</option>
-			<option value="13">Gledopto</option>
-		</select><br><br>
-	</div>
-	<div class="sec">
-		<h3>DNS & mDNS</h3>
-		DNS server address:<br>
-		<input name="D0" type="number" class="s" min="0" max="255" required>.<input name="D1" type="number" class="s" min="0" max="255" required>.<input name="D2" type="number" class="s" min="0" max="255" required>.<input name="D3" type="number" class="s" min="0" max="255" required><br>
-		<br>
-		mDNS address (leave empty for no mDNS):<br>
-		http:// <input type="text" name="CM" maxlength="32"> .local<br>
-		Client IP: <span class="sip"> Not connected </span> <br>
-	</div>
-	<div class="sec">
-		<h3>Configure Access Point</h3>
-		AP SSID (leave empty for no AP):<br> <input type="text" name="AS" maxlength="32"><br>
-		Hide AP name: <input type="checkbox" name="AH"><br>
-		AP password (leave empty for open):<br> <input type="password" name="AP" maxlength="63" pattern="(.{8,63})|()" title="Empty or min. 8 characters"><br>
-		Access Point WiFi channel: <input name="AC" type="number" class="xs" min="1" max="13" required><br>
-		AP opens:
-		<select name="AB">
-			<option value="0">No connection after boot</option>
-			<option value="1">Disconnected</option>
-			<option value="2">Always</option>
-			<option value="3">Never (not recommended)</option>
-			<option value="4">Temporary (no connection after boot)</option>
-		</select><br>
-		AP IP: <span class="sip"> Not active </span><br>
-	</div>
-	<div class="sec">
-		<h3>WiFi Power</h3>
-		Force 802.11g mode (ESP8266 only): <input type="checkbox" name="FG"><br>
-		Disable WiFi sleep: <input type="checkbox" name="WS"><br>
-		<i>Disabling WiFi sleep increases power consumption<br>
-		but can help with connectivity issues and sync.</i><br><br>
-		<div id="tx">Max. TX power: <select name="TX">
-			<option value="78">19.5 dBm</option>
-			<option value="76">19 dBm</option>
-			<option value="74">18.5 dBm</option>
-			<option value="68">17 dBm</option>
-			<option value="60">15 dBm</option>
-			<option value="52">13 dBm</option>
-			<option value="44">11 dBm</option>
-			<option value="34">8.5 dBm</option>
-			<option value="28">7 dBm</option>
-			<option value="20">5 dBm</option>
-			<option value="8">2 dBm</option>
-		</select><br>
-		<i class="warn">WARNING: Modifying TX power may render device unreachable.</i>
+	</details>
+	<details class="sec" id="ethd">
+		<summary>Ethernet Type</summary>
+		<div class="secBody">
+			<i class="warn">Only configure if you're using Ethernet.</i><br>
+			<select name="ETH">
+				<option value="0">None</option>
+				<option value="6">IoTorero/ESP32Deux/RGB2Go</option>
+				<option value="9">ABC! WLED V43 & compatible</option>
+				<option value="2">ESP32-POE</option>
+				<option value="11">ESP32-POE-WROVER</option>
+				<option value="7">KIT-VE</option>
+				<option value="12">LILYGO T-POE Pro</option>
+				<option value="8">QuinLED-Dig-Octa & T-ETH-POE</option>
+				<option value="4">QuinLED-ESP32</option>
+				<option value="10">Serg74-ETH32</option>
+				<option value="5">TwilightLord-ESP32</option>
+				<option value="3">WESP32</option>
+				<option value="1">WT32-ETH01</option>
+				<option value="13">Gledopto</option>
+			</select><br><br>
 		</div>
-	</div>
-	<div class="sec">
-		<h3>ESP-NOW Wireless</h3>
-		<div id="NoESPNOW" class="hide">
-			<i class="warn">This firmware build does not include ESP-NOW support.<br></i>
+	</details>
+	<details class="sec">
+		<summary>DNS & mDNS</summary>
+		<div class="secBody">
+			DNS server address:<br>
+			<input name="D0" type="number" class="s" min="0" max="255" required>.<input name="D1" type="number" class="s" min="0" max="255" required>.<input name="D2" type="number" class="s" min="0" max="255" required>.<input name="D3" type="number" class="s" min="0" max="255" required><br>
+			<br>
+			mDNS address (leave empty for no mDNS):<br>
+			http:// <input type="text" name="CM" maxlength="32"> .local<br>
+			<i class="warning">mDNS is for convenience only. Device names do not need to match across all controllers.</i><br>
+			Client IP: <span class="sip"> Not connected </span> <br>
 		</div>
-		<div id="ESPNOW">
-			Enable ESP-NOW: <input type="checkbox" name="RE" onchange="tE()"><br>
-			<i>Listen for events over ESP-NOW<br>
-			Keep disabled if not using a remote or ESP-NOW sync, increases power consumption.<br></i>
-			<div id="rlc">
-				Last device seen: <span class="rlid" id="ld">None</span>
-				<button type="button" class="sml" id="+" onclick="aR('RM'+rC,gId('ld').textContent)">+</button><br>
-				Linked MACs (10 max):<br>
-				<div id="rml">
+	</details>
+	<details class="sec">
+		<summary>Configure Access Point</summary>
+		<div class="secBody">
+			<i class="secHint">Optional fallback AP for recovery if the primary WiFi is unavailable.</i><br>
+			AP SSID (leave empty for no AP):<br> <input type="text" name="AS" maxlength="32"><br>
+			Hide AP name: <input type="checkbox" name="AH"><br>
+			AP password (leave empty for open):<br> <input type="password" name="AP" maxlength="63" pattern="(.{8,63})|()" title="Empty or min. 8 characters"><br>
+			Access Point WiFi channel: <input name="AC" type="number" class="xs" min="1" max="13" required><br>
+			AP opens:
+			<select name="AB">
+				<option value="0">No connection after boot</option>
+				<option value="1">Disconnected</option>
+				<option value="2">Always</option>
+				<option value="3">Never (not recommended)</option>
+				<option value="4">Temporary (no connection after boot)</option>
+			</select><br>
+			AP IP: <span class="sip"> Not active </span><br>
+		</div>
+	</details>
+	<details class="sec">
+		<summary>WiFi Power</summary>
+		<div class="secBody">
+			<i class="warn">Adjusting WiFi sleep or TX can change reachability and can increase power use.</i><br>
+			Force 802.11g mode (ESP8266 only): <input type="checkbox" name="FG"><br>
+			Disable WiFi sleep: <input type="checkbox" name="WS"><br>
+			<i>Disabling WiFi sleep increases power consumption<br>
+			but can help with connectivity issues and sync.</i><br><br>
+			<div id="tx">Max. TX power: <select name="TX">
+				<option value="78">19.5 dBm</option>
+				<option value="76">19 dBm</option>
+				<option value="74">18.5 dBm</option>
+				<option value="68">17 dBm</option>
+				<option value="60">15 dBm</option>
+				<option value="52">13 dBm</option>
+				<option value="44">11 dBm</option>
+				<option value="34">8.5 dBm</option>
+				<option value="28">7 dBm</option>
+				<option value="20">5 dBm</option>
+				<option value="8">2 dBm</option>
+			</select><br>
+			<i class="warn">WARNING: Modifying TX power may render device unreachable and may affect power usage.</i>
+			</div>
+		</div>
+	</details>
+	<details class="sec">
+		<summary>ESP-NOW Wireless</summary>
+		<div class="secBody">
+			<div id="NoESPNOW" class="hide">
+				<i class="warn">This firmware build does not include ESP-NOW support.<br></i>
+			</div>
+			<div id="ESPNOW">
+				Enable ESP-NOW: <input type="checkbox" name="RE" onchange="tE()"><br>
+				<i class="warn">Only enable if using remote/ESP-NOW control or sync; this increases power usage.</i><br>
+				<div id="rlc">
+					Last device seen: <span class="rlid" id="ld">None</span>
+					<button type="button" class="sml" id="+" onclick="aR('RM'+rC,gId('ld').textContent)">+</button><br>
+					Linked MACs (10 max):<br>
+					<div id="rml">
+					</div>
 				</div>
 			</div>
 		</div>
-	</div>
+	</details>
 	<hr>
 	<button type="button" onclick="B()">Back</button><button type="submit">Save & Connect</button>
 </form>
